@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Tapería de Ari · De Picoteo · San Fernando, Cádiz</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#C84B1E',
+              dark: '#A33812',
+              light: '#E0673B',
+              soft: '#FDF2ED',
+            },
+            charcoal: {
+              DEFAULT: '#1C1917',
+              soft: '#292524',
+              muted: '#57534E',
+            },
+            cream: '#FAF8F5',
+            amberGold: '#D97706',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 12px 32px -8px rgba(28, 25, 23, 0.08)',
+            'brand': '0 12px 28px -6px rgba(200, 75, 30, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animaciones suaves de entrada al hacer scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navbar glassmorphism al hacer scroll */
+    .nav-scrolled {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.06);
+      border-bottom-color: rgba(200, 75, 30, 0.14);
+    }
+
+    /* Efecto zoom en fotos de platos */
+    .dish-img-wrap img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dish-card:hover .dish-img-wrap img {
+      transform: scale(1.07);
+    }
+
+    /* Ocultar scrollbar en pills horizontales móvil */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-stone-200/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Logo Horizontal SVG Estilizado (La Tapería de Ari) -->
+      <a href="#inicio" class="flex items-center group focus:outline-none" aria-label="La Tapería de Ari - Inicio">
+        <div class="flex items-center gap-1.5 sm:gap-2 select-none">
+          <span class="font-serif font-bold text-2xl sm:text-3xl tracking-tight text-brand leading-none group-hover:text-brand-dark transition-colors">
+            La Tapería de
+          </span>
+          <!-- Lazo naranja icónico haciendo de "A" -->
+          <svg class="w-7 h-8 sm:w-8 sm:h-9 -mx-1 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M22 72L38 40C42.5 31 44 21 38 14C34 9.5 27 9.5 23 14C17 21 18.5 31 23 40L44 74" stroke="#C84B1E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 72L38 40C42.5 31 44 21 38 14C34 9.5 27 9.5 23 14C17 21 18.5 31 23 40L44 74" stroke="#E0673B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          </svg>
+          <span class="font-serif font-bold text-2xl sm:text-3xl tracking-tight text-brand leading-none group-hover:text-brand-dark transition-colors">
+            ri
+          </span>
+        </div>
+      </a>
+
+      <!-- Enlaces de navegación (Desktop) -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-charcoal-muted">
+        <a href="#destacados" class="hover:text-brand transition-colors">Destacados</a>
+        <a href="#carta" class="hover:text-brand transition-colors">Carta &amp; Alérgenos</a>
+        <a href="#nosotros" class="hover:text-brand transition-colors">Ubicación</a>
+        <a href="#reservas" class="hover:text-brand transition-colors">Reservas</a>
+      </nav>
+
+      <!-- Acciones derecha -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Botón Favoritos -->
+        <button id="favFilterBtn" onclick="toggleOnlyFavs()" title="Ver mis favoritos" class="relative p-2.5 rounded-full border border-stone-200 bg-white text-charcoal-muted hover:text-brand hover:border-brand/40 transition-all">
+          <svg id="navFavIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span id="favCount" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Botón Reservar (Desktop) -->
+        <a href="#reservas" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-brand text-white text-sm font-semibold hover:bg-brand-dark transition-all shadow-brand">
+          Reservar Mesa
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="inicio" class="relative min-h-[88vh] flex items-center pt-20 overflow-hidden bg-charcoal">
+    <!-- Imagen de fondo gastronómica -->
+    <img 
+      src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=85" 
+      alt="Tapas y cocina tradicional en La Tapería de Ari"
+      class="absolute inset-0 w-full h-full object-cover object-center opacity-50 scale-105"
+      onerror="this.style.display='none'"
+    />
+    <!-- Overlay degradado cálido y elegante -->
+    <div class="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-charcoal/40"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
+      <div class="max-w-2xl">
+        <!-- Badge ubicación -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amberGold/40 text-amber-200 text-xs font-semibold tracking-widest uppercase mb-6">
+          <span class="w-2 h-2 rounded-full bg-amberGold animate-pulse"></span>
+          San Fernando, Cádiz · C. Mineras, 10
+        </div>
+
+        <h1 class="font-serif font-bold text-5xl sm:text-6xl lg:text-7xl text-white leading-[1.03] tracking-tight mb-6">
+          De picoteo, raciones y <span class="italic text-amber-300">sabor de casa</span> en La Isla
+        </h1>
+
+        <p class="text-base sm:text-lg text-stone-200 leading-relaxed mb-8 max-w-xl">
+          Tapas frías y calientes, carnes ibéricas y de retinto, frituras del litoral gaditano, tostas y opciones sin gluten preparadas al momento con el cariño de siempre.
+        </p>
+
+        <!-- Botones CTA -->
+        <div class="flex flex-wrap items-center gap-4 mb-10">
+          <a href="#carta" class="inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm sm:text-base transition-all shadow-brand hover:-translate-y-0.5">
+            Explorar la Carta
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+          <a href="#reservas" class="inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-semibold text-sm sm:text-base transition-all hover:-translate-y-0.5">
+            Reservar por WhatsApp
+          </a>
+        </div>
+
+        <!-- Badges informativos flotantes -->
+        <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-stone-200">
+          <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-black/35 border border-white/10 backdrop-blur-sm">
+            🌾 Opción sin gluten disponible
+          </span>
+          <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-black/35 border border-white/10 backdrop-blur-sm">
+            🥘 Arroces por encargo
+          </span>
+          <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-black/35 border border-white/10 backdrop-blur-sm">
+            🍞 Pan y picos: 1 €
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DESTACADOS ==================== -->
+  <section id="destacados" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+      <div>
+        <p class="text-xs font-bold tracking-[0.2em] uppercase text-brand mb-2">Selección imprescindible</p>
+        <h2 class="font-serif font-bold text-4xl sm:text-5xl text-charcoal leading-tight">Los favoritos de la casa</h2>
+      </div>
+      <a href="#carta" class="text-sm font-semibold text-brand hover:text-brand-dark inline-flex items-center gap-1">
+        Ver toda la carta <span>→</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+      <!-- Destacado 1 -->
+      <article class="dish-card group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-soft flex flex-col cursor-pointer" onclick="openFeaturedModal('milhojas')">
+        <div class="dish-img-wrap relative h-56 overflow-hidden bg-gradient-to-br from-brand/20 to-amber-100">
+          <img src="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80" alt="Milhojas de solomillo" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-charcoal/85 backdrop-blur-sm text-amber-300 text-[11px] font-bold uppercase tracking-wider">★ Favorito</span>
+          <span class="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-white/95 text-brand font-bold text-sm shadow-sm">1/2 · 5,00 €</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif font-bold text-2xl text-charcoal group-hover:text-brand transition-colors mb-1">Milhojas de solomillo</h3>
+            <p class="text-sm text-charcoal-muted">Tierno solomillo ibérico con reducción de Pedro Ximénez y suave crema de queso.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-brand">
+            <span>Toca para ver detalles</span>
+            <span>Ver →</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Destacado 2 -->
+      <article class="dish-card group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-soft flex flex-col cursor-pointer" onclick="openFeaturedModal('nachos')">
+        <div class="dish-img-wrap relative h-56 overflow-hidden bg-gradient-to-br from-brand/20 to-amber-100">
+          <img src="https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80" alt="Nachos Ari" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand text-white text-[11px] font-bold uppercase tracking-wider">Popular</span>
+          <span class="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-white/95 text-brand font-bold text-sm shadow-sm">7,50 € · 12,00 €</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif font-bold text-2xl text-charcoal group-hover:text-brand transition-colors mb-1">Nachos Ari</h3>
+            <p class="text-sm text-charcoal-muted">Crujientes tostas de maíz, queso fundido, carne especiada, jalapeños y salsa de yogurt.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-brand">
+            <span>Toca para ver detalles</span>
+            <span>Ver →</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Destacado 3 -->
+      <article class="dish-card group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-soft flex flex-col cursor-pointer" onclick="openFeaturedModal('costillar')">
+        <div class="dish-img-wrap relative h-56 overflow-hidden bg-gradient-to-br from-brand/20 to-amber-100">
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" alt="Costillar ibérico barbacoa" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-charcoal/85 backdrop-blur-sm text-amber-300 text-[11px] font-bold uppercase tracking-wider">Brasa</span>
+          <span class="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-white/95 text-brand font-bold text-sm shadow-sm">18,00 €</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif font-bold text-2xl text-charcoal group-hover:text-brand transition-colors mb-1">Costillar ibérico barbacoa</h3>
+            <p class="text-sm text-charcoal-muted">Aproximadamente 900 gramos cocinados lentamente a la brasa en su punto exacto.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-semibold text-brand">
+            <span>Toca para ver detalles</span>
+            <span>Ver →</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== CARTA INTERACTIVA ==================== -->
+  <section id="carta" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-8 reveal">
+      <p class="text-xs font-bold tracking-[0.2em] uppercase text-brand mb-2">Nuestra cocina</p>
+      <h2 class="font-serif font-bold text-4xl sm:text-5xl text-charcoal leading-tight">Carta Oficial &amp; Alérgenos</h2>
+      <p class="text-charcoal-muted mt-2 max-w-2xl">Pulsa sobre cualquier plato para ver la información completa, los precios por formato y los alérgenos declarados.</p>
+    </div>
+        <!-- Formatos y precios (informativo) -->
+        <div class="mt-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-2">Formatos y precios</p>
+          <div id="modalFormats" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button onclick="closeDishModal()" class="mt-6 w-full py-3.5 rounded-xl bg-charcoal hover:bg-brand text-white font-bold text-sm transition-all">
+          Cerrar vista rápida
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notificación -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-charcoal text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+    Guardado en favoritos
+  </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== CARTA INTERACTIVA ==================== -->
+  <section id="carta" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-8 reveal">
+      <p class="text-xs font-bold tracking-[0.2em] uppercase text-brand mb-2">Nuestra cocina</p>
+      <h2 class="font-serif font-bold text-4xl sm:text-5xl text-charcoal leading-tight">Carta Oficial &amp; Alérgenos</h2>
+      <p class="text-charcoal-muted mt-2 max-w-2xl">Pulsa sobre cualquier plato para ver los detalles, seleccionar el formato (Tapa, Media, Ración...) y añadirlo a tu pre-cuenta.</p>
+    </div>
+
+    <!-- Panel de Filtros Sticky -->
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-soft p-4 sm:p-5 mb-10 space-y-4">
+      <!-- Buscador + Limpiar filtros -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input 
+            id="searchInput" 
+            type="search" 
+            placeholder="Buscar plato, ingrediente (ej. solomillo, pulpo, queso)..."
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
+          />
+        </div>
+        <button id="clearFiltersBtn" onclick="resetFilters()" class="hidden px-4 py-3 rounded-xl border border-stone-200 text-sm font-semibold text-charcoal-muted hover:text-brand hover:border-brand/40 transition-colors">
+          Limpiar filtros
+        </button>
+      </div>
+
+      <!-- Categorías -->
+      <div id="catPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Alérgenos -->
+      <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-charcoal-muted mr-1">Excluir alérgenos:</span>
+        <div id="allergenPills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Contenedor dinámico de platos -->
+    <div id="menuContainer" class="space-y-14"></div>
+  </section>
+
+  <!-- ==================== UBICACIÓN / INFO ==================== -->
+  <section id="nosotros" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 reveal">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-soft p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+      <div>
+        <p class="text-xs font-bold tracking-[0.2em] uppercase text-brand mb-2">Visítanos</p>
+        <h3 class="font-serif font-bold text-3xl text-charcoal mb-2">En el corazón de San Fernando</h3>
+        <p class="text-sm text-charcoal-muted">Ambiente cercano, raciones generosas y cocina pensada para compartir en buena compañía.</p>
+      </div>
+      <div class="space-y-3 text-sm text-charcoal">
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">📍</span>
+          <div>
+            <strong class="block">Dirección</strong>
+            <span class="text-charcoal-muted">C. Mineras, 10 · 11100 San Fernando, Cádiz</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">📞</span>
+          <div>
+            <strong class="block">Teléfono y WhatsApp</strong>
+            <a href="tel:+34622423752" class="text-brand font-semibold hover:underline">622 42 37 52</a>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row md:flex-col gap-3">
+        <a href="https://maps.google.com/?q=Calle+Mineras+10+San+Fernando+Cadiz" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-stone-200 font-semibold text-sm text-charcoal hover:border-brand hover:text-brand transition-colors">
+          Cómo llegar en Google Maps
+        </a>
+        <a href="https://wa.me/34622423752" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white font-semibold text-sm hover:opacity-95 transition-opacity">
+          Escribir por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RESERVAS ==================== -->
+  <section id="reservas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-20 reveal">
+    <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-charcoal via-charcoal-soft to-[#3B190E] text-white p-7 sm:p-12 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="lg:col-span-5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amberGold/40 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-4">
+            Confirmación directa
+          </span>
+          <h2 class="font-serif font-bold text-4xl sm:text-5xl leading-tight mb-4">Reserva tu mesa en La Tapería de Ari</h2>
+          <p class="text-stone-300 text-sm sm:text-base leading-relaxed mb-6">
+            Indica el día, la hora y el número de comensales. Te abriremos WhatsApp con el mensaje preparado para que recibas confirmación inmediata.
+          </p>
+          <p class="text-amber-300 text-sm font-medium">
+            ¿Necesitas pan sin gluten o quieres encargar arroz? Déjalo indicado en las notas.
+          </p>
+        </div>
+
+        <form id="reserveForm" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white/10 backdrop-blur-md p-5 sm:p-7 rounded-2xl border border-white/15">
+          <div>
+            <label class="block text-xs font-semibold text-stone-200 mb-1.5">Nombre completo</label>
+            <input type="text" id="resName" required placeholder="Ej. María García" class="w-full px-4 py-3 rounded-xl bg-white text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-amberGold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-200 mb-1.5">Comensales</label>
+            <input type="number" id="resGuests" min="1" max="20" value="2" required class="w-full px-4 py-3 rounded-xl bg-white text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-amberGold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-200 mb-1.5">Fecha</label>
+            <input type="date" id="resDate" required class="w-full px-4 py-3 rounded-xl bg-white text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-amberGold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-200 mb-1.5">Turno</label>
+            <select id="resSlot" class="w-full px-4 py-3 rounded-xl bg-white text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-amberGold">
+              <option value="Mediodía · 13:30">Mediodía · 13:30</option>
+              <option value="Mediodía · 14:30">Mediodía · 14:30</option>
+              <option value="Noche · 20:30">Noche · 20:30</option>
+              <option value="Noche · 21:30">Noche · 21:30</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-stone-200 mb-1.5">Notas especiales (opcional)</label>
+            <input type="text" id="resNotes" placeholder="Alergias, pan sin gluten, encargo de arroz, trona..." class="w-full px-4 py-3 rounded-xl bg-white text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-amberGold" />
+          </div>
+          <button type="submit" class="sm:col-span-2 mt-1 w-full py-3.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm sm:text-base transition-all shadow-brand">
+            Enviar reserva por WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-stone-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-charcoal-muted">
+      <div>
+        <strong class="text-brand font-serif text-lg">La Tapería de Ari</strong>
+        <span class="mx-2">·</span>
+        <span>C. Mineras, 10, 11100 San Fernando, Cádiz</span>
+      </div>
+      <div>
+        Tel.: <a href="tel:+34622423752" class="font-semibold text-charcoal hover:text-brand">622 42 37 52</a> · Precios orientativos sujetos a cambios
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL VISTA RÁPIDA ==================== -->
+  <div id="dishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all">
+      <div class="relative h-60 bg-gradient-to-br from-brand/20 to-amber-100">
+        <img id="modalImg" src="" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+        <button onclick="closeDishModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 text-charcoal flex items-center justify-center font-bold shadow-md hover:bg-brand hover:text-white transition-colors" aria-label="Cerrar">✕</button>
+        <span id="modalCat" class="absolute bottom-3 left-4 px-3 py-1 rounded-full bg-charcoal/80 text-white text-xs font-semibold"></span>
+      </div>
+      <div class="p-6">
+        <h3 id="modalTitle" class="font-serif font-bold text-3xl text-charcoal leading-tight"></h3>
+        <p id="modalDesc" class="text-sm text-charcoal-muted mt-2"></p>
+        <div id="modalAllergens" class="flex flex-wrap gap-1.5 mt-3"></div>
+
+        <!-- Selector de formato -->
+        <div class="mt-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-2">Elige formato</p>
+          <div id="modalFormats" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button id="modalAddBtn" onclick="addSelectedToCart()" class="mt-6 w-full py-3.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition-all shadow-brand">
+          Añadir a la pre-cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER CARRITO / PRE-CUENTA ==================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-charcoal/50 backdrop-blur-sm" onclick="closeCart()"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-2xl text-charcoal">Tu Pre-cuenta</h3>
+          <p class="text-xs text-charcoal-muted">Calcula tu pedido o envíalo por WhatsApp</p>
+        </div>
+        <button onclick="closeCart()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-brand hover:text-white flex items-center justify-center font-bold transition-colors">✕</button>
+      </div>
+
+      <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-stone-200 bg-cream space-y-3">
+        <div class="flex items-center justify-between text-base font-bold text-charcoal">
+          <span>Total estimado</span>
+          <span id="cartTotal" class="text-brand text-xl">0,00 €</span>
+        </div>
+        <p class="text-[11px] text-charcoal-muted">*Los platos con precio "Consultar" o "Según peso" se confirman en el restaurante.</p>
+        <button onclick="sendCartWhatsApp()" class="w-full py-3.5 rounded-xl bg-[#25D366] hover:opacity-95 text-white font-bold text-sm transition-opacity">
+          Enviar pedido / consulta por WhatsApp
+        </button>
+        <button onclick="clearCart()" class="w-full py-2 text-xs font-semibold text-charcoal-muted hover:text-brand transition-colors">
+          Vaciar pre-cuenta
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast notificación -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-charcoal text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+    Añadido a tu pre-cuenta
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const ALLERGENS = ["Gluten", "Lácteos", "Huevo", "Pescado", "Moluscos", "Mostaza"];
+
+    // Fotografías gastronómicas curadas de Unsplash
+    const IMG = {
+      salmorejo: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=700&q=80",
+      salad: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80",
+      potato: "https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=700&q=80",
+      octopus: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=700&q=80",
+      stew: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=700&q=80",
+      meatballs: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=700&q=80",
+      croquettes: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=700&q=80",
+      cheese: "https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=700&q=80",
+      steak: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=700&q=80",
+      bbq: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80",
+      seafood: "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=700&q=80",
+      friedfish: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=700&q=80",
+      toast: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=700&q=80",
+      sandwich: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=700&q=80",
+      burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80",
+      tempura: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=700&q=80",
+      clams: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80"
+    };
+
+    const FEATURED_ITEMS = {
+      milhojas: {
+        name: "Milhojas de solomillo",
+        cat: "Destacado",
+        desc: "Con Pedro Ximénez y crema de queso.",
+        prices: ["1/2 · 5,00 €"],
+        al: ["Lácteos"],
+        img: IMG.steak
+      },
+      nachos: {
+        name: "Nachos Ari",
+        cat: "Destacado",
+        desc: "Tostas de maíz, queso, carne, jalapeños y salsa de yogurt.",
+        prices: ["Media 7,50 €", "Ración 12,00 €"],
+        al: ["Lácteos"],
+        img: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80"
+      },
+      costillar: {
+        name: "Costillar ibérico barbacoa",
+        cat: "Destacado",
+        desc: "Aproximadamente 900 gramos al punto.",
+        prices: ["Ración 18,00 €"],
+        al: [],
+        img: IMG.bbq
+      }
+    };
+
+    const SECTIONS = [
+      {
+        title: "En frío",
+        sub: "Tapa / Media / Ración",
+        items: [
+          { name: "Salmorejo", prices: ["3,50 €"], al: ["Gluten"], img: IMG.salmorejo, desc: "Receta tradicional cordobesa bien fría con aceite de oliva virgen extra." },
+          { name: "Ensalada con gambas al ajillo y salsa de yogurt", prices: ["Media 5,00 €", "Ración 8,00 €"], al: ["Lácteos"], img: IMG.salad },
+          { name: "Ensalada de ahumados con salsa César", prices: ["Media 5,00 €", "Ración 8,00 €"], al: ["Pescado", "Huevo", "Lácteos"], img: IMG.salad },
+          { name: "Papas aliñá", prices: ["Tapa 2,50 €", "Media 5,00 €", "Ración 7,50 €"], al: [], img: IMG.potato },
+          { name: "Ensaladilla rusa", prices: ["Tapa 2,50 €", "Media 5,00 €", "Ración 7,50 €"], al: ["Huevo", "Pescado"], img: IMG.potato },
+          { name: "Ensaladilla de pulpo (templada)", prices: ["Tapa 2,80 €", "Media 5,20 €", "Ración 8,50 €"], al: ["Moluscos", "Huevo"], img: IMG.octopus }
+        ]
+      },
+      {
+        title: "En caliente",
+        sub: "Tapa / Media / Ración",
+        items: [
+          { name: "Cazuela de pisto y queso gratinado al orégano", prices: ["Tapa 2,50 €", "Media 5,00 €", "Ración 8,00 €"], al: ["Lácteos"], img: IMG.stew },
+          { name: "Cazuela de bacon, patatas y queso", prices: ["Tapa 2,50 €", "Media 5,00 €", "Ración 8,00 €"], al: ["Lácteos"], img: IMG.cheese },
+          { name: "Albóndigas en tomate", prices: ["Tapa 2,50 €", "Media 5,00 €", "Ración 8,00 €"], al: ["Gluten"], img: IMG.meatballs },
+          { name: "Albóndiga de choco y gambas en salsa marinera", prices: ["Tapa 3,00 €", "Media 6,00 €", "Ración 9,00 €"], al: ["Moluscos", "Gluten"], img: IMG.meatballs },
+          { name: "Albóndigas rabo de toro", prices: ["Tapa 4,00 €", "Media 9,00 €", "Ración 12,50 €"], al: ["Gluten"], img: IMG.meatballs },
+          { name: "Carrillada ibérica", prices: ["Tapa 3,50 €", "Media 7,00 €", "Ración 11,50 €"], al: [], img: IMG.stew },
+          { name: "Carrillada al Pedro Ximénez", prices: ["Tapa 4,00 €", "Media 8,00 €", "Ración 12,00 €"], al: [], img: IMG.stew },
+          { name: "Solomillo a los tres quesos", prices: ["Tapa 3,80 €", "Media 7,50 €", "Ración 12,00 €"], al: ["Lácteos"], img: IMG.steak },
+          { name: "Croquetas del puchero", prices: ["Tapa 2,80 €", "Media 7,00 €", "Ración 11,20 €"], al: ["Gluten", "Lácteos"], img: IMG.croquettes },
+          { name: "Croquetas de jamón", prices: ["Tapa 2,80 €", "Media 7,00 €", "Ración 11,20 €"], al: ["Gluten", "Lácteos"], img: IMG.croquettes },
+          { name: "Croquetas Ari", prices: ["Tapa 3,00 €", "Media 7,50 €", "Ración 12,00 €"], al: ["Gluten", "Lácteos"], img: IMG.croquettes },
+          { name: "Verduras en tempura con miel de caña", prices: ["Tapa 3,50 €", "Media 7,50 €", "Ración 10,00 €"], al: ["Gluten"], img: IMG.tempura },
+          { name: "Timbal de queso de cabra y mousse de pato", prices: ["Tapa 4,50 €", "Media 8,00 €", "Ración 15,00 €"], al: ["Lácteos"], img: IMG.cheese }
+        ]
+      },
+      {
+        title: "Otras cositas de Ari",
+        sub: "Picoteo de la casa",
+        items: [
+          { name: "Queso provolone con salsa boloñesa", prices: ["7,50 €"], al: ["Lácteos"], img: IMG.cheese },
+          { name: "Delicias de queso en tempura con merm. de arándanos (12 uds.)", prices: ["5,50 €"], al: ["Gluten", "Lácteos"], img: IMG.tempura },
+          { name: "Alcachofas con gambones al ajillo", prices: ["10,00 €"], al: [], img: IMG.seafood },
+          { name: "Revuelto campero (patatas, chorizo y jamón)", prices: ["7,50 €"], al: ["Huevo"], img: IMG.potato },
+          { name: "Patatas gajo a las tres salsas", prices: ["5,00 €"], al: ["Huevo", "Lácteos", "Mostaza"], img: IMG.potato },
+          { name: "Popcorn crunch de pollo (para los peques)", prices: ["5,00 €"], al: ["Gluten"], img: IMG.tempura },
+          { name: "Pulpo a la brasa", prices: ["18,00 €"], al: ["Moluscos"], img: IMG.octopus },
+          { name: "Almejas marinera", prices: ["16,50 €"], al: ["Moluscos", "Gluten"], img: IMG.clams },
+          { name: "Almejas de la casa (gambones)", prices: ["18,50 €"], al: ["Moluscos", "Gluten"], img: IMG.clams }
+        ]
+      },
+      {
+        title: "Carnes",
+        sub: "Cortes y parrilladas",
+        items: [
+          { name: "Presa ibérica con jamón", prices: ["Tapa 5,90 €"], al: [], img: IMG.steak },
+          { name: "Lagarto ibérico", prices: ["Consultar"], al: [], img: IMG.steak },
+          { name: "Abanico ibérico", prices: ["Consultar"], al: [], img: IMG.bbq },
+          { name: "Solomillo ibérico", prices: ["Tapa 5,90 €"], al: [], img: IMG.steak },
+          { name: "Parrillada ibérica (700 gr aprox.)", prices: ["Consultar"], al: [], img: IMG.bbq },
+          { name: "Parrillada Pablito (ibérica y ternera retinto 1,5 kg aprox.)", prices: ["Consultar"], al: [], img: IMG.bbq },
+          { name: "Chuletón de retinto (800 gr aprox.)", prices: ["Consultar"], al: [], img: IMG.steak },
+          { name: "Pinchito de pollo", prices: ["3,00 €"], al: [], img: IMG.bbq },
+          { name: "Filetitos de cerdo (4 uds.)", prices: ["Consultar"], al: [], img: IMG.steak }
+        ]
+      },
+      {
+        title: "Pescados, mariscos y frituras",
+        sub: "Producto del litoral",
+        items: [
+          { name: "Chocos fritos", prices: ["Media 9,50 €", "Ración 16,00 €"], al: ["Moluscos", "Gluten"], img: IMG.friedfish },
+          { name: "Cazón en adobo", prices: ["Media 7,50 €", "Ración 12,50 €"], al: ["Pescado", "Gluten"], img: IMG.friedfish },
+          { name: "Puntillitas", prices: ["Media 9,50 €", "Ración 16,00 €"], al: ["Moluscos", "Gluten"], img: IMG.friedfish },
+          { name: "Pimientos fritos", prices: ["Media 3,50 €", "Ración 7,50 €"], al: [], img: IMG.friedfish },
+          { name: "Surtido de pescado frito (1 kg aprox.)", prices: ["30,00 €"], al: ["Pescado", "Moluscos", "Gluten"], img: IMG.friedfish },
+          { name: "Gambones plancha", prices: ["Media 7,50 €", "Ración 15,00 €"], al: [], img: IMG.seafood },
+          { name: "Gambón al ajillo", prices: ["10,00 €"], al: [], img: IMG.seafood },
+          { name: "Choco plancha", prices: ["Según peso"], al: ["Moluscos"], img: IMG.octopus }
+        ]
+      },
+      {
+        title: "Tostas",
+        sub: "Pan tostado al momento",
+        items: [
+          { name: "Salmorejo, jamón y huevo de codorniz", prices: ["3,80 €"], al: ["Gluten", "Huevo"], img: IMG.toast },
+          { name: "Queso de cabra con cebolla caramelizada", prices: ["4,00 €"], al: ["Gluten", "Lácteos"], img: IMG.toast }
+        ]
+      },
+      {
+        title: "Bocadillos",
+        sub: "Montadito / Bocadillo",
+        items: [
+          { name: "Ahumados roquefort", prices: ["Montadito 2,20 €", "Bocadillo 3,50 €"], al: ["Gluten", "Lácteos", "Pescado"], img: IMG.sandwich },
+          { name: "Bacon y queso", prices: ["Montadito 2,00 €", "Bocadillo 3,50 €"], al: ["Gluten", "Lácteos"], img: IMG.sandwich },
+          { name: "Serranito", prices: ["Montadito 2,50 €", "Bocadillo 4,00 €"], al: ["Gluten"], img: IMG.sandwich },
+          { name: "Salmorejo, jamón y huevo de codorniz", prices: ["Montadito 2,50 €", "Bocadillo 4,00 €"], al: ["Gluten", "Huevo"], img: IMG.sandwich },
+          { name: "Especial de Ari (sándwich de pollo)", prices: ["4,50 €"], al: ["Gluten"], img: IMG.sandwich }
+        ]
+      },
+      {
+        title: "Burgers y sándwiches",
+        sub: "Opciones informales",
+        items: [
+          { name: "Hamburguesa simple", prices: ["2,50 €"], al: ["Gluten"], img: IMG.burger },
+          { name: "Hamburguesa completa", prices: ["3,50 €"], al: ["Gluten", "Huevo", "Lácteos"], img: IMG.burger },
+          { name: "Hamburguesa de Ari (buey y vaca)", prices: ["6,00 €"], al: ["Gluten", "Lácteos"], img: IMG.burger },
+          { name: "Sándwich de pollo", prices: ["4,00 €"], al: ["Gluten"], img: IMG.sandwich },
+          { name: "Sándwich mixto", prices: ["2,00 €"], al: ["Gluten", "Lácteos"], img: IMG.sandwich }
+        ]
+      }
+    ];
+
+    // Estado de la app
+    let activeCat = "Todas";
+    let excludedAl = new Set();
+    let searchQuery = "";
+    let onlyFavs = false;
+    let favorites = new Set(JSON.parse(localStorage.getItem("ari_favs") || "[]"));
+    let currentModalItem = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-4");
+      t.classList.add("opacity-100", "translate-y-0");
+      setTimeout(() => {
+        t.classList.add("opacity-0", "translate-y-4");
+        t.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    // Render de filtros
+    function renderFilters() {
+      const names = ["Todas", ...SECTIONS.map(s => s.title)];
+      document.getElementById("catPills").innerHTML = names.map(n => `
+        <button onclick="setCat('${n}')" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border ${
+          activeCat === n && !onlyFavs
+            ? "bg-brand text-white border-brand shadow-sm"
+            : "bg-cream text-charcoal border-stone-200 hover:border-brand/50 hover:text-brand"
+        }">${n}</button>
+      `).join("");
+
+      document.getElementById("allergenPills").innerHTML = ALLERGENS.map(a => `
+        <button onclick="toggleAl('${a}')" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+          excludedAl.has(a)
+            ? "bg-brand-soft border-brand text-brand font-bold"
+            : "bg-white border-stone-200 text-charcoal-muted hover:border-stone-400"
+        }">${excludedAl.has(a) ? "✕ Sin " : ""}${a}</button>
+      `).join("");
+
+      const hasFilters = activeCat !== "Todas" || excludedAl.size > 0 || searchQuery.trim() !== "" || onlyFavs;
+      document.getElementById("clearFiltersBtn").classList.toggle("hidden", !hasFilters);
+
+      // Badge favoritos
+      const favCount = document.getElementById("favCount");
+      favCount.textContent = favorites.size;
+      favCount.classList.toggle("hidden", favorites.size === 0);
+      const navFavIcon = document.getElementById("navFavIcon");
+      navFavIcon.setAttribute("fill", onlyFavs ? "#C84B1E" : "none");
+      navFavIcon.classList.toggle("text-brand", onlyFavs);
+    }
+
+    window.setCat = n => { onlyFavs = false; activeCat = n; renderFilters(); renderMenu(); };
+    window.toggleAl = a => { excludedAl.has(a) ? excludedAl.delete(a) : excludedAl.add(a); renderFilters(); renderMenu(); };
+    window.toggleOnlyFavs = () => { onlyFavs = !onlyFavs; renderFilters(); renderMenu(); if (onlyFavs) document.getElementById("carta").scrollIntoView({ behavior: "smooth" }); };
+    window.resetFilters = () => { activeCat = "Todas"; excludedAl.clear(); searchQuery = ""; onlyFavs = false; document.getElementById("searchInput").value = ""; renderFilters(); renderMenu(); };
+
+    window.toggleFav = (e, name) => {
+      e.stopPropagation();
+      if (favorites.has(name)) {
+        favorites.delete(name);
+        showToast("Eliminado de favoritos");
+      } else {
+        favorites.add(name);
+        showToast("Guardado en favoritos");
+      }
+      localStorage.setItem("ari_favs", JSON.stringify([...favorites]));
+      renderFilters();
+      renderMenu();
+    };
+
+    // Render de la carta con fotos
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+      const filteredSections = (activeCat === "Todas" || onlyFavs ? SECTIONS : SECTIONS.filter(s => s.title === activeCat))
+        .map(s => ({
+          ...s,
+          items: s.items.filter(i => {
+            const matchText = !q || i.name.toLowerCase().includes(q) || (i.desc && i.desc.toLowerCase().includes(q));
+            const matchAl = !i.al.some(a => excludedAl.has(a));
+            const matchFav = !onlyFavs || favorites.has(i.name);
+            return matchText && matchAl && matchFav;
+          })
+        }))
+        .filter(s => s.items.length > 0);
+
+      const container = document.getElementById("menuContainer");
+      if (!filteredSections.length) {
+        container.innerHTML = `
+          <div class="text-center py-16 bg-white rounded-3xl border border-stone-200">
+            <p class="font-serif text-3xl text-charcoal mb-2">No encontramos platos con estos filtros</p>
+            <p class="text-sm text-charcoal-muted mb-5">Prueba a cambiar la búsqueda o quitar algún filtro de alérgenos.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-brand text-white text-sm font-semibold">Ver toda la carta</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filteredSections.map(s => `
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-6 border-b border-stone-200">
+            <h3 class="font-serif font-bold text-3xl sm:text-4xl text-charcoal">${s.title}</h3>
+            <span class="text-xs font-semibold uppercase tracking-widest text-brand">${s.sub}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${s.items.map(i => {
+              const isFav = favorites.has(i.name);
+              const safeName = i.name.replace(/'/g, "\\'");
+              return `
+                <article onclick="openDishModal('${s.title}', '${safeName}')" class="dish-card group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-soft transition-all flex flex-col cursor-pointer">
+                  <div class="dish-img-wrap relative h-44 overflow-hidden bg-gradient-to-br from-brand/15 via-amber-50 to-stone-100">
+                    <img src="${i.img}" alt="${i.name}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+                    <button onclick="toggleFav(event, '${safeName}')" aria-label="Guardar en favoritos" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-sm transition-transform hover:scale-110">
+                      <svg class="w-4 h-4 ${isFav ? 'text-brand' : 'text-stone-400'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h4 class="font-bold text-base text-charcoal group-hover:text-brand transition-colors leading-snug">${i.name}</h4>
+                      <p class="text-xs text-charcoal-muted mt-1.5">
+                        ${i.al.length ? 'Alérgenos: ' + i.al.join(', ') : 'Sin alérgenos principales declarados'}
+                      </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap gap-1.5">
+                        ${i.prices.map(p => `<span class="px-2.5 py-1 rounded-md bg-brand-soft text-brand font-bold text-xs">${p}</span>`).join("")}
+                      </div>
+                      <span class="text-xs font-semibold text-charcoal-muted group-hover:text-brand transition-colors">Ver →</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Modal Vista Rápida
+    window.openFeaturedModal = key => {
+      const item = FEATURED_ITEMS[key];
+      if (!item) return;
+      showModalWithItem(item.cat, item);
+    };
+
+    window.openDishModal = (catTitle, dishName) => {
+      const sec = SECTIONS.find(s => s.title === catTitle);
+      const item = sec ? sec.items.find(i => i.name === dishName) : null;
+      if (!item) return;
+      showModalWithItem(catTitle, item);
+    };
+
+    function showModalWithItem(catTitle, item) {
+      currentModalItem = { ...item, cat: catTitle };
+
+      document.getElementById("modalImg").style.opacity = "1";
+      document.getElementById("modalImg").src = item.img;
+      document.getElementById("modalImg").alt = item.name;
+      document.getElementById("modalCat").textContent = catTitle;
+      document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalDesc").textContent = item.desc || "Elaboración casera preparada al momento en nuestra cocina de San Fernando.";
+
+      document.getElementById("modalAllergens").innerHTML = item.al.length
+        ? item.al.map(a => `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-charcoal-muted text-[11px] font-semibold">Contiene ${a}</span>`).join("")
+        : `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">✓ Sin alérgenos principales</span>`;
+
+      document.getElementById("modalFormats").innerHTML = currentModalItem.prices.map(p => `
+        <span class="px-4 py-2 rounded-xl text-sm font-semibold border bg-brand-soft text-brand border-brand/20">${p}</span>
+      `).join("");
+
+      const modal = document.getElementById("dishModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    window.closeDishModal = () => {
+      const modal = document.getElementById("dishModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    // Buscador
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderFilters();
+      renderMenu();
+    });
+
+    // Formulario de reservas
+    document.getElementById("reserveForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const msg =
+        `Hola, quiero reservar mesa en La Tapería de Ari:%0A` +
+        `- Nombre: ${encodeURIComponent(document.getElementById("resName").value)}%0A` +
+        `- Personas: ${encodeURIComponent(document.getElementById("resGuests").value)}%0A` +
+        `- Fecha: ${encodeURIComponent(document.getElementById("resDate").value)}%0A` +
+        `- Turno: ${encodeURIComponent(document.getElementById("resSlot").value)}%0A` +
+        `- Notas: ${encodeURIComponent(document.getElementById("resNotes").value || "Ninguna")}`;
+      window.open(`https://wa.me/34622423752?text=${msg}`, "_blank", "noopener");
+    });
+
+    // Efecto scroll navbar
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("navbar");
+      nav.classList.toggle("nav-scrolled", window.scrollY > 30);
+    });
+
+    // Animaciones de entrada con IntersectionObserver
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Inicializar
+    renderFilters();
+    renderMenu();
+  </script>
+</body>
+</html>
